@@ -9,6 +9,28 @@ See [dev-docs/versioning.md](dev-docs/versioning.md) for the versioning policy.
 
 ## [Unreleased]
 
+### [CI — fix Python 3.8/3.9 matrix legs on the ubuntu-latest image bump] — 2026-11-26
+
+**Human:** directed an independent orchestrator review that found
+PR #1's CI run failing on `test (3.8)`/`test (3.9)` and asked for root
+cause plus the smallest correction, kept out of the migration PR.
+
+**Claude:** reproduced the failure via `gh run view`: `ubuntu-latest`
+now resolves to Ubuntu 26.04, and `actions/setup-python@v5` has no
+Linux x64 build of Python 3.8 or 3.9 for that image ("The version
+'3.8'/'3.9' ... was not found for Ubuntu 26.04") — confirmed against
+the live `actions/python-versions` manifest: the newest 3.8.x/3.9.x
+builds list `20.04`/`22.04`/`24.04`, not `26.04`. This is a runner-image
+infrastructure gap, not a code regression — `test (3.10)`–`test (3.12)`
+passed unchanged. Pinned only the two affected matrix legs to
+`ubuntu-24.04` (still building 3.8/3.9, and not yet in GitHub's runner
+deprecation window, unlike `ubuntu-22.04` which started deprecating
+2026-09-17); `3.10`–`3.12` keep tracking `ubuntu-latest`. No Python
+version removed from the matrix, no new runtime dependency, no change
+to `pyproject.toml`. Cherry-picked onto this PR (originally proposed as
+a standalone fix, PR #3) so this PR's own CI is green regardless of
+merge order.
+
 ### [Plan 29 PR — fix overclaiming round-trip guarantee found by independent Codex review] — 2026-11-26
 
 **Human:** directed an independent orchestrator review of the clean-room
