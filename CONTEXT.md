@@ -1,91 +1,77 @@
 # CONTEXT.md — Claude Session Working Memory
 
 ## Current Task
-Plan 29 (`dev-docs/planning/core-redefinition/29-codecompass-upgrade-
-and-clean-room-docs.md`) — the CodeCompass reconciliation + clean-room
-documentation reconstruction initiative — **is now complete through all
-six phases**, independently audited (Phase 6: `release-phase-auditor`,
-verdict `PASS WITH NON-BLOCKING OBSERVATIONS`), and closed out with a
-synthesis retro. No further implementation work remains on this
-initiative. Awaiting the user's own explicit confirmation to flip
-`ROADMAP.md`'s "Tooling & Process Initiatives" row to `[DONE]` — not
-inferred, per the standing rule.
+Acting as an independent "Ledgerkit orchestrator." The owner authorised
+merging PR #3 (CI fix) and PR #2 (Plan 29) — both done. PR #1 (Axiom
+migration) is explicitly NOT authorised for merge; this task is
+reconciling it against the new `main` and reporting readiness only.
 
 ## Where We Are
-Everything through Phase 6 is committed locally (commit history below).
-`git push` has been blocked all session on a local SSH-agent auth issue
-(`ssh-add -l` → "The agent has no identities") — flagged repeatedly,
-still unresolved; all work is safe locally regardless.
-
-Three non-blocking follow-ups are recorded in `ROADMAP.md`'s own new
-row for whoever picks them up next (not blockers, not this session's to
-act on further unless asked):
-1. CodeCompass's live checkout has drifted past this initiative's Phase
-   1 pin (`96a1e4d5...` → `dbcfe50a...`) — re-pin before any further
-   `codecompass`-dependent command is run under this initiative's name.
-   Confirmed harmless to everything already done (zero such commands
-   ran after Phase 1).
-2. Retry `git push` once the SSH issue is resolved.
-3. (Already done this response) the deferred learning-triage pass —
-   listed here only because the ROADMAP row's own text still names it;
-   no further action needed.
-
-Two new `ROADMAP.md` backlog rows now track what this initiative found
-but correctly didn't fix: a "Plan 29 bug-fix backlog" (6 real
-`ledgerkit/` production bugs + 1 code-cleanliness defect, all
-documented in `knowledge/EDGE_CASES.md` EC-018–EC-023) and
-"Compat-register corrections (Plan 29 follow-up)" (2 entries needing a
-targeted `compat-differential-tester` re-check) — both `[PLANNED]`,
-neither this session's to implement without separate direction.
+- **PR #3 merged**: `6037d17501b62f2f507ed20da14b3179c88ea6c5` (merge
+  commit, 2 parents). Post-merge `main` CI: 5/5 Python versions green.
+- **PR #2 merged**: `dbb91863b56cdee407da120491edbb0ab9de815d` (merge
+  commit, 2 parents — one of which is its own reconciliation merge of
+  main, done first to absorb PR #3's already-merged CI fix without
+  losing either side's content). Post-merge `main` CI: 5/5 green; local
+  935 tests also re-run directly on `main`: OK (skipped=29).
+- **PR #1 reconciled, NOT merged**: pushed a merge-of-main commit
+  (`4606b0d`, non-force) onto its branch
+  (`phase-2/codecompass-retirement-axiom-adoption`) — all 4 original
+  commits preserved intact, only a new merge commit added on top. Two
+  conflicts resolved:
+  1. `ROADMAP.md` — mechanical, took both sides' independent row edits.
+  2. `dev-docs/clean-room/PINNED-REVISIONS.md` (modify/delete) — **owner
+     decision, not mine**: PR #1 had listed this file for deletion as
+     CodeCompass-specific, but by reconciliation time it also held an
+     unrelated pin record (the `editor-surface` external-repo
+     citation) cited by 8 other docs. Presented to the owner; decision
+     was **keep the file intact**. `knowledge/DECISIONS.md` and PR #1's
+     own GitHub description were both updated to reflect this
+     (not silently left stale).
+  - Diff vs new `main`: 36 files, scoped purely to the migration (no
+    `ledgerkit/*.py`, no `pyproject.toml`, no duplicated Plan 29
+    content — confirmed via `git diff origin/main..HEAD --stat`).
+  - 935 tests pass, clean-room self-test 10/10, all 5 Python CI
+    versions pass on this exact head, Axiom `get`/bootstrap
+    re-verified working.
+  - A fresh Codex review was triggered on this head; disposition
+    pending as of writing.
+- **Do not merge PR #1.** Do not declare Axiom Stage 2.2 complete —
+  neither instructed nor this orchestrator's call to make.
 
 ## Decisions In Flight
-None — this initiative is closed. The only open item is the user's own
-confirmation decision (whether/when to mark the ROADMAP row `[DONE]`),
-which is explicitly not something to infer or push on.
+None outstanding beyond the PINNED-REVISIONS.md one just resolved
+above. All earlier-session decisions (EC-024 stands, `axiom-dev#9`
+stays open, subagents report-only, etc.) remain in force, unchanged.
 
 ## Files Currently Relevant
-- `dev-docs/retros/_audit-codecompass-upgrade-cleanroom-docs.md` — the
-  independent Phase 6 audit, full evidence trail.
-- `dev-docs/retros/CODECOMPASS-UPGRADE-CLEANROOM-DOCS-CLOSEOUT.md` — the
-  initiative-wide synthesis retro.
-- `dev-docs/clean-room/compliance-log.md` — the complete, continuous
-  audit trail across all 6 phases; now closed out, not actively
-  appended to unless this initiative is somehow reopened.
-- `ROADMAP.md`'s new "Tooling & Process Initiatives" section — where any
-  future session should look first to see this initiative's status and
-  its 3 recorded follow-ups.
-- `knowledge/EDGE_CASES.md` (EC-018–EC-023, EC-006 corrected),
-  `knowledge/DECISIONS.md` (new 2026-11-14 addendum),
-  `knowledge/DOMAIN_RULES.md` (include-directive entry corrected) — all
-  now the durable record of this initiative's non-documentation
-  findings.
+- GitHub is the source of truth: `gh pr view 1 --repo
+  ctosullivan/ledgerkit`, `gh pr checks 1`, `gh api
+  repos/ctosullivan/ledgerkit/pulls/1/reviews` AND `issues/1/comments`
+  (Codex replies land in either depending on whether it found
+  anything — check both).
+- `/home/cormac/.claude/projects/-home-cormac-projects-ledgerkit/memory/project_axiom_migration_review.md`
+  — durable cross-session record, needs updating once PR #1's final
+  Codex disposition lands.
 
 ## Blockers / Open Questions
-**For the user, not blocking further work**: whether to confirm this
-initiative complete (flips the ROADMAP row to `[DONE]`), and separately,
-whether/when to fix `ssh-add` so `git push` can succeed.
+Only the pending Codex reply on PR #1's reconciled head. Once
+dispositioned (clean or fixed), PR #1 is ready to report as
+merge-ready — but merging it still requires the owner's own separate,
+explicit authorisation, not given yet.
 
 ## What NOT To Revisit
-- Don't re-run any Phase 1-6 step of this initiative — all done, all
-  independently audited, all compliant.
-- Don't infer this initiative's `[DONE]` status from the audit passing
-  — that flip requires the user's own explicit statement, per the
-  standing rule this project has applied consistently throughout.
-- Don't attempt to fix any of the 8 findings now tracked in
-  `ROADMAP.md`'s 2 new backlog rows as part of continuing "this task" —
-  they're correctly scoped as separate future work, not loose ends of
-  Plan 29 itself.
-- Don't begin Stage D unprompted — it remains `[PLANNED]`, unaffected
-  by this initiative's closeout.
+- Don't merge PR #1 under any circumstance in this task — explicitly
+  withheld by the owner this round.
+- Don't re-litigate the PINNED-REVISIONS.md decision (keep it) or any
+  earlier-session decision.
+- Don't declare Axiom Stage 2.2 "complete" — explicitly out of scope
+  for this orchestrator to declare.
+- Don't dispatch a subagent with write access without constraining it
+  to report-only first.
 
-## Recent Git State (before this response's commit)
-63d310f feat(codecompass-upgrade-phase-5): legacy reconciliation, all 9 documents
-6de34a3 feat(codecompass-upgrade-phase-4): clean-room documentation drafting, all 6 docs + current-state artifact
-c2cb98f feat(codecompass-upgrade-phase-3): comparison mode + phase 3 closeout for all 10 topics
-f55294f feat(codecompass-upgrade-phase-3): model-blind implementation reconstruction for all 10 topics
-7224bb5 feat(codecompass-upgrade-phase-3): clean-room assertion research, review, and freeze for all 10 topics
-
-**This response commits Phase 6's closeout** — the final commit of
-Plan 29's six-phase initiative. Push will be attempted per the Commit &
-Push Cadence rule but is expected to fail on the same SSH issue noted
-above; this does not block the initiative's own completion status.
+## Recent Git State
+4606b0d (phase-2/codecompass-retirement-axiom-adoption, PR #1, pushed, NOT merged) Merge main into PR #1
+dbb9186 (origin/main, HEAD) feat: Plan 29 CodeCompass reconciliation + clean-room documentation (#2)
+6037d17 fix: pin Python 3.8/3.9 CI legs to ubuntu-24.04 (#3)
+51881415 (old origin/main, pre-session) feat(codecompass-upgrade-phase-2)
