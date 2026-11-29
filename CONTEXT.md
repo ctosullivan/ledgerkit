@@ -1,88 +1,77 @@
 # CONTEXT.md — Claude Session Working Memory
 
 ## Current Task
-CodeCompass retirement + minimal Axiom adoption, per
-`ctosullivan/axiom-dev`'s handoff
-(`planning/phase-02-ledgerkit-codecompass-migration-handoff.md` in that
-repository, PR #8, commit `3adda2a`). Implemented as a Ledgerkit PR
-(branch `phase-2/codecompass-retirement-axiom-adoption`) in an isolated
-worktree — **not yet merged**, awaiting this repository's own owner's
-explicit review and approval.
+Acting as an independent "Ledgerkit orchestrator." The owner authorised
+merging PR #3 (CI fix) and PR #2 (Plan 29) — both done. PR #1 (Axiom
+migration) is explicitly NOT authorised for merge; this task is
+reconciling it against the new `main` and reporting readiness only.
 
 ## Where We Are
-PR opened against `ctosullivan/ledgerkit` `main`. Removed (tracked
-files): `.claude/agents/context-curator.md`, `validation/codecompass/`
-(whole directory), `dev-docs/clean-room/check_codecompass_pin.sh`,
-`dev-docs/clean-room/PINNED-REVISIONS.md`, the `## CodeCompass` section
-of `CLAUDE.md` (replaced with `## Axiom`), and the folder-structure
-diagram's CodeCompass-specific lines. **Not removed by this PR** (and
-cannot be, via any PR diff): `vendor.toml`, `context-graph.db`,
-`.claude/skills/codecompass/SKILL.md`, `.claude/commands/discovery.md`
-— all four were already git-untracked/gitignored local-only files, never
-part of Git history; removing them is a one-line local `rm` the
-repository owner can do directly, with no review needed and no effect
-on any fresh clone (which never had them either). Added: the
-`axiom-work` skill, the pinned `axiom_knowledge` library + launcher +
-dedicated venv at `dev-docs/tools/axiom_knowledge/`, `knowledge/README.md`,
-`knowledge/wiki/README.md`, one scope manifest for
-`LK-COMPAT-PARSER-TAG-COMMODITY-001`, and `.gitignore`/`CLAUDE.md`
-reconciliation. One new `knowledge/DECISIONS.md` entry records the
-retirement decision and what moved.
-
-**Note on local `main`**: this branch is based on Ledgerkit's local
-`main`, which is 6 commits ahead of `origin/main` (unrelated, pre-existing
-Plan 29 "CodeCompass upgrade + clean-room documentation" work) — those
-commits are untouched by this migration and will show in the PR diff
-as a pre-existing condition, not something this PR introduces.
+- **PR #3 merged**: `6037d17501b62f2f507ed20da14b3179c88ea6c5` (merge
+  commit, 2 parents). Post-merge `main` CI: 5/5 Python versions green.
+- **PR #2 merged**: `dbb91863b56cdee407da120491edbb0ab9de815d` (merge
+  commit, 2 parents — one of which is its own reconciliation merge of
+  main, done first to absorb PR #3's already-merged CI fix without
+  losing either side's content). Post-merge `main` CI: 5/5 green; local
+  935 tests also re-run directly on `main`: OK (skipped=29).
+- **PR #1 reconciled, NOT merged**: pushed a merge-of-main commit
+  (`4606b0d`, non-force) onto its branch
+  (`phase-2/codecompass-retirement-axiom-adoption`) — all 4 original
+  commits preserved intact, only a new merge commit added on top. Two
+  conflicts resolved:
+  1. `ROADMAP.md` — mechanical, took both sides' independent row edits.
+  2. `dev-docs/clean-room/PINNED-REVISIONS.md` (modify/delete) — **owner
+     decision, not mine**: PR #1 had listed this file for deletion as
+     CodeCompass-specific, but by reconciliation time it also held an
+     unrelated pin record (the `editor-surface` external-repo
+     citation) cited by 8 other docs. Presented to the owner; decision
+     was **keep the file intact**. `knowledge/DECISIONS.md` and PR #1's
+     own GitHub description were both updated to reflect this
+     (not silently left stale).
+  - Diff vs new `main`: 36 files, scoped purely to the migration (no
+    `ledgerkit/*.py`, no `pyproject.toml`, no duplicated Plan 29
+    content — confirmed via `git diff origin/main..HEAD --stat`).
+  - 935 tests pass, clean-room self-test 10/10, all 5 Python CI
+    versions pass on this exact head, Axiom `get`/bootstrap
+    re-verified working.
+  - A fresh Codex review was triggered on this head; disposition
+    pending as of writing.
+- **Do not merge PR #1.** Do not declare Axiom Stage 2.2 complete —
+  neither instructed nor this orchestrator's call to make.
 
 ## Decisions In Flight
-- Historical CodeCompass planning/retro docs
-  (`dev-docs/planning/core-redefinition/04-,18-,22-,29-codecompass-*.md`,
-  `dev-docs/retros/CODECOMPASS-*`, `STAGE-C-PHASE-2*`,
-  `STAGE-C-PHASE-5A*`) are **retained in the active tree**, not removed
-  — the handoff's §A.3 treats their removal as recommended, not
-  mandatory, and leaves the choice to this repository's owner (§E item
-  3). Retaining them avoided a wider cascade of dangling-citation fixes
-  across several `.claude/agents/*.md` files for a removal that was
-  never part of the pre-authorised scope (§A.1/§B only).
-- `ROADMAP.md`'s "CodeCompass upgrade + clean-room documentation
-  reconstruction" row is **not** marked `[DONE]` — only its now-moot
-  CodeCompass-re-pin follow-up clause was removed. The `[DONE]`
-  confirmation itself is explicitly left to the owner (§E item 1).
-- The general-purpose clean-room methodology (`dev-docs/clean-room/`'s
-  scripts/templates not already removed above) is untouched — §E item
-  2 leaves its long-term disposition to the owner.
+None outstanding beyond the PINNED-REVISIONS.md one just resolved
+above. All earlier-session decisions (EC-024 stands, `axiom-dev#9`
+stays open, subagents report-only, etc.) remain in force, unchanged.
 
 ## Files Currently Relevant
-- `knowledge/DECISIONS.md` — new 2026-11-26 entry, the authoritative
-  record of what moved and why.
-- `CLAUDE.md` — `## Axiom` section and folder-structure diagram, both
-  updated.
-- `dev-docs/tools/axiom_knowledge/` — the pinned library, launcher,
-  `PINNED-REVISION.md`, `NOTICE`/`LICENSE`.
-- `.claude/skills/axiom-work/SKILL.md` — the installed skill.
-- `knowledge/scope-manifests/LK-COMPAT-PARSER-TAG-COMMODITY-001.yaml`,
-  `knowledge/wiki/README.md`.
+- GitHub is the source of truth: `gh pr view 1 --repo
+  ctosullivan/ledgerkit`, `gh pr checks 1`, `gh api
+  repos/ctosullivan/ledgerkit/pulls/1/reviews` AND `issues/1/comments`
+  (Codex replies land in either depending on whether it found
+  anything — check both).
+- `/home/cormac/.claude/projects/-home-cormac-projects-ledgerkit/memory/project_axiom_migration_review.md`
+  — durable cross-session record, needs updating once PR #1's final
+  Codex disposition lands.
 
 ## Blockers / Open Questions
-Three items explicitly left for the human owner (handoff §E), not
-resolved by this migration:
-1. Confirm (or not) the `ROADMAP.md` CodeCompass-upgrade row `[DONE]`.
-2. Decide whether to retain or archive the clean-room methodology
-   apparatus independent of this migration.
-3. Decide whether to remove the historical CodeCompass planning/retro
-   docs from the active tree (this PR retained them).
+Only the pending Codex reply on PR #1's reconciled head. Once
+dispositioned (clean or fixed), PR #1 is ready to report as
+merge-ready — but merging it still requires the owner's own separate,
+explicit authorisation, not given yet.
 
 ## What NOT To Revisit
-- Do not re-litigate the architectural decision to retire CodeCompass —
-  made by the owner, not reopened by this migration.
-- Do not add `axiom-knowledge` to `pyproject.toml`'s `[project.scripts]`
-  — explicitly out of scope.
-- Do not modify `dev-docs/compat-register/` or edit any existing
-  `knowledge/*.md` entry — only additions are authorised.
+- Don't merge PR #1 under any circumstance in this task — explicitly
+  withheld by the owner this round.
+- Don't re-litigate the PINNED-REVISIONS.md decision (keep it) or any
+  earlier-session decision.
+- Don't declare Axiom Stage 2.2 "complete" — explicitly out of scope
+  for this orchestrator to declare.
+- Don't dispatch a subagent with write access without constraining it
+  to report-only first.
 
 ## Recent Git State
-See `git log --oneline -10` on branch
-`phase-2/codecompass-retirement-axiom-adoption` for this migration's
-own commits, layered on local `main`'s existing 6-commit lead over
-`origin/main` (unrelated Plan 29 work, untouched here).
+4606b0d (phase-2/codecompass-retirement-axiom-adoption, PR #1, pushed, NOT merged) Merge main into PR #1
+dbb9186 (origin/main, HEAD) feat: Plan 29 CodeCompass reconciliation + clean-room documentation (#2)
+6037d17 fix: pin Python 3.8/3.9 CI legs to ubuntu-24.04 (#3)
+51881415 (old origin/main, pre-session) feat(codecompass-upgrade-phase-2)
