@@ -9,6 +9,37 @@ See [dev-docs/versioning.md](dev-docs/versioning.md) for the versioning policy.
 
 ## [Unreleased]
 
+### [CodeCompass retirement + Axiom adoption — merged] — 2026-11-29
+
+Full detail: [dev-docs/retros/CODECOMPASS-RETIREMENT-AXIOM-ADOPTION.md](dev-docs/retros/CODECOMPASS-RETIREMENT-AXIOM-ADOPTION.md)
+
+**Human:** authorised merging PR #1 (the Axiom migration, built by
+`ctosullivan/axiom-dev` against a written handoff) and completing its
+closeout, after this orchestrator's own independent review.
+
+**Claude:** merged PR #1 as merge commit `9882cfa67481e0008a85803146b247b122d73eb8`
+(preceded by PR #3's CI fix and PR #2's Plan 29 merge, in that order,
+since PR #1 depended on `main` already containing Plan 29's six
+commits). CodeCompass is now retired entirely — no parallel operation,
+no compatibility shim — replaced by a minimal Axiom knowledge-retrieval
+adoption (pinned `axiom_knowledge` library/launcher, verified against
+`ctosullivan/axiom-dev` byte-for-byte; `.claude/skills/axiom-work/`).
+All 10 of the migration handoff's own acceptance criteria independently
+re-verified hands-on in a fresh clone before merging, not taken on the
+implementing session's word. One reconciliation-time finding escalated
+to the repository owner rather than resolved unilaterally: `dev-docs/
+clean-room/PINNED-REVISIONS.md` had been listed for removal as
+CodeCompass-specific but had since accumulated unrelated content (the
+`editor-surface` external-repo pin record); owner's decision was to
+keep the file intact, now reflected in `knowledge/DECISIONS.md` and
+PR #1's own description. Post-merge `main`: 935 tests pass, Axiom
+`get`/`find` functioning, all 5 Python CI versions green. `axiom-dev#9`
+(a real upstream precedence bug in vendored `native_adapter.py`, found
+during this review) filed and tracked upstream, not patched locally.
+`ROADMAP.md` gained a new row for this initiative; not marked
+`[DONE]`, and "Axiom Dev Stage 2.2" closeout is not declared here —
+both remain the owner's own explicit decision.
+
 ### [Plan 29 PR — two Codex-found corrections on PR #2's head] — 2026-11-29
 
 **Human:** directed finalising PR #2 after a fresh Codex review of its
