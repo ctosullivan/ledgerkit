@@ -8,11 +8,29 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.8", "3.9", "3.10", "3.11", "3.12"]
+        # actions/setup-python has no Python 3.8/3.9 Linux build for the
+        # ubuntu-latest image once it rolls to a newer Ubuntu release (hit
+        # when ubuntu-latest advanced to 26.04: "The version '3.8'/'3.9'
+        # ... was not found for Ubuntu 26.04"). 3.8/3.9 builds are still
+        # published for ubuntu-24.04, which is not yet in GitHub's runner
+        # deprecation window (unlike ubuntu-22.04, deprecating from
+        # 2026-09-17). Pin only the two affected legs; 3.10+ keep tracking
+        # ubuntu-latest.
+        include:
+          - python-version: "3.8"
+            os: ubuntu-24.04
+          - python-version: "3.9"
+            os: ubuntu-24.04
+          - python-version: "3.10"
+            os: ubuntu-latest
+          - python-version: "3.11"
+            os: ubuntu-latest
+          - python-version: "3.12"
+            os: ubuntu-latest
 
     steps:
       - uses: actions/checkout@v4
