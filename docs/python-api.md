@@ -265,11 +265,14 @@ through private helpers inside `ledgerkit/tags.py`
 public function to call this directly; it is reached only via
 `ledgerkit.query`'s `tag:` term.
 
-One exception: `journal.accounts(query=...)`'s own `tag:` matching uses a
-narrower view — only the transaction's own tags and the account's inherited
-tags, excluding the posting's own tags and any commodity-propagated tags
-(tags@v1#tags-003) — this specific narrowing is `ledgerkit.reports.accounts`
-only; `balance()`/`register()`/`stats()` all see the full four-source union.
+One exception: `ledgerkit.reports.accounts(journal, query=...)`'s own
+`tag:` matching uses a narrower view — only the transaction's own tags and
+the account's inherited tags, excluding the posting's own tags and any
+commodity-propagated tags (tags@v1#tags-003). `Journal.accounts()` (the
+bound method) takes no `query` parameter at all — this narrowing, and the
+`query=` parameter itself, belong only to the module-level
+`ledgerkit.reports.accounts` function; `balance()`/`register()`/`stats()`
+all see the full four-source union.
 
 ---
 

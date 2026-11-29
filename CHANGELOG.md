@@ -9,6 +9,36 @@ See [dev-docs/versioning.md](dev-docs/versioning.md) for the versioning policy.
 
 ## [Unreleased]
 
+### [Plan 29 PR — two Codex-found corrections on PR #2's head] — 2026-11-29
+
+**Human:** directed finalising PR #2 after a fresh Codex review of its
+updated head found two P2 findings; asked for minimal corrections plus
+a regression test for the code-level one.
+
+**Claude:** (1) `docs/python-api.md`: the `tag:`-visibility exception
+paragraph told callers to invoke `journal.accounts(query=...)`, which
+raises `TypeError` — `Journal.accounts()` (the bound method) takes no
+`query` parameter at all; the narrowing and the `query=` parameter both
+belong only to the module-level `ledgerkit.reports.accounts(journal,
+query=...)` function, confirmed directly against its signature in
+`ledgerkit/reports.py`. Corrected the paragraph to name that function
+from the start. (2) `dev-docs/clean-room/check_snapshot.py`:
+`resolve_citation_target()` indexed `entry["repo_root"]` directly,
+raising an uncaught `KeyError` for any `external_repositories` entry
+that omits the field — confirmed this crashes the checker outright
+(reproduced before fixing). `check_snapshot()` itself already tolerates
+omission via `entry.get("repo_root", prefix)`; applied the same
+fallback here, documented the field as optional in the module
+docstring, and added self-test Case J (an omitted-`repo_root` entry,
+expect PASS) — proved it fails before the fix (uncaught `KeyError`) and
+passes after. Full self-test battery: 10/10. Also found and fixed,
+independently of the two Codex findings: the external
+`ledgerkit-editor` research clone the `editor-surface` snapshot cites
+had again vanished from `/tmp` between sessions (second recurrence,
+`dev-docs/clean-room/PINNED-REVISIONS.md`); re-cloned at its pinned SHA,
+all 10 real snapshots re-verified PASS. Full suite: 935 tests, OK
+(skipped=29). All 5 Python versions still pass on this branch.
+
 ### [CI — fix Python 3.8/3.9 matrix legs on the ubuntu-latest image bump] — 2026-11-26
 
 **Human:** directed an independent orchestrator review that found

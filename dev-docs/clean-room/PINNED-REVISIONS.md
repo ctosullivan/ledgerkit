@@ -103,3 +103,11 @@ editor-surface` re-confirmed PASS immediately after. No assertion content
 was affected — the citations' line numbers/content are unchanged since
 they're pinned to this exact historical commit, not to whatever HEAD the
 clone happens to be on.
+
+### Recovery event, 2026-11-29
+
+Same risk, recurred: the clone was gone again (a second `/tmp` cleanup
+between sessions). Re-cloned from the same origin URL, checked out the
+same pinned SHA, `check_snapshot.py editor-surface` re-confirmed PASS.
+Noted here only because it happened twice now, not because anything
+about the recovery procedure changed.
