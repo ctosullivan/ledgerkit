@@ -265,11 +265,14 @@ through private helpers inside `ledgerkit/tags.py`
 public function to call this directly; it is reached only via
 `ledgerkit.query`'s `tag:` term.
 
-One exception: `journal.accounts(query=...)`'s own `tag:` matching uses a
-narrower view — only the transaction's own tags and the account's inherited
-tags, excluding the posting's own tags and any commodity-propagated tags
-(tags@v1#tags-003) — this specific narrowing is `ledgerkit.reports.accounts`
-only; `balance()`/`register()`/`stats()` all see the full four-source union.
+One exception: `ledgerkit.reports.accounts(journal, query=...)`'s own
+`tag:` matching uses a narrower view — only the transaction's own tags and
+the account's inherited tags, excluding the posting's own tags and any
+commodity-propagated tags (tags@v1#tags-003). `Journal.accounts()` (the
+bound method) takes no `query` parameter at all — this narrowing, and the
+`query=` parameter itself, belong only to the module-level
+`ledgerkit.reports.accounts` function; `balance()`/`register()`/`stats()`
+all see the full four-source union.
 
 ---
 
@@ -532,9 +535,19 @@ text = journal_to_text(journal)        # every transaction, blank-line separated
 ```
 
 `transaction_to_text` is guaranteed to round-trip through `parse_string()`
-to an equivalent `Transaction` — same date, flag, description, postings,
+to an equivalent `Transaction` for date, flag, description, postings,
 amounts, and comments (`source_span`/`raw_text` are excluded from that
-guarantee). Amount columns are right-aligned to a shared column computed
+guarantee) — **but not** for `Transaction.date2` (secondary date),
+`Posting.cost_raw` (cost annotation), or `Posting.balance_assertion`:
+none of these three are serialised at all, so parsing the output back
+silently drops them (confirmed empirically — a posting written as
+`assets:cash  $10 = $10` loses its `= $10` assertion entirely on
+round-trip, not merely its formatting). Tags survive only because
+they live inside the preserved inline-comment text and are re-derived
+on reparse, not because they are serialised as a distinct field. A
+caller that needs secondary dates, costs, or balance assertions to
+survive an edit-and-rewrite cycle must not rely on this function for
+that purpose. Amount columns are right-aligned to a shared column computed
 from the widest account name among postings with an explicit amount, plus
 a minimum two-space gap; an elided posting is printed as a bare indented
 account name (reports-cli@v1#reports-cli-014).

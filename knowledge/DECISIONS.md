@@ -30,9 +30,21 @@ maintaining a second, duplicate knowledge store.
 **What moved:**
 - Removed: `.claude/agents/context-curator.md`, `validation/codecompass/`
   (whole directory), `dev-docs/clean-room/check_codecompass_pin.sh`,
-  `dev-docs/clean-room/PINNED-REVISIONS.md`, the `## CodeCompass`
-  section and its generated marker block in `CLAUDE.md`, and the
-  folder-structure diagram's CodeCompass-specific entries.
+  the `## CodeCompass` section and its generated marker block in
+  `CLAUDE.md`, and the folder-structure diagram's CodeCompass-specific
+  entries.
+- **Not removed, reconsidered during PR reconciliation**:
+  `dev-docs/clean-room/PINNED-REVISIONS.md`. Originally listed for
+  removal alongside `check_codecompass_pin.sh` on the assumption it was
+  CodeCompass-specific; by the time of reconciliation it had also
+  accumulated a second, unrelated pin record (the `editor-surface`
+  clean-room snapshot's external `ledgerkit-editor` research-clone
+  citation, added by Plan 29's own later phases) plus two recovery-
+  event notes, cited from 8 other retro/planning documents. The
+  repository owner, presented with this during reconciliation, chose
+  to keep the file intact rather than delete it or split it — it is
+  general clean-room audit trail, not CodeCompass-dependent, despite
+  its original removal listing.
   `vendor.toml`, `context-graph.db`, `.claude/skills/codecompass/`, and
   `.claude/commands/discovery.md` were already git-untracked
   (gitignored) local-only generated files, never part of Git history —

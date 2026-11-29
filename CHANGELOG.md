@@ -9,6 +9,77 @@ See [dev-docs/versioning.md](dev-docs/versioning.md) for the versioning policy.
 
 ## [Unreleased]
 
+### [Plan 29 PR — two Codex-found corrections on PR #2's head] — 2026-11-29
+
+**Human:** directed finalising PR #2 after a fresh Codex review of its
+updated head found two P2 findings; asked for minimal corrections plus
+a regression test for the code-level one.
+
+**Claude:** (1) `docs/python-api.md`: the `tag:`-visibility exception
+paragraph told callers to invoke `journal.accounts(query=...)`, which
+raises `TypeError` — `Journal.accounts()` (the bound method) takes no
+`query` parameter at all; the narrowing and the `query=` parameter both
+belong only to the module-level `ledgerkit.reports.accounts(journal,
+query=...)` function, confirmed directly against its signature in
+`ledgerkit/reports.py`. Corrected the paragraph to name that function
+from the start. (2) `dev-docs/clean-room/check_snapshot.py`:
+`resolve_citation_target()` indexed `entry["repo_root"]` directly,
+raising an uncaught `KeyError` for any `external_repositories` entry
+that omits the field — confirmed this crashes the checker outright
+(reproduced before fixing). `check_snapshot()` itself already tolerates
+omission via `entry.get("repo_root", prefix)`; applied the same
+fallback here, documented the field as optional in the module
+docstring, and added self-test Case J (an omitted-`repo_root` entry,
+expect PASS) — proved it fails before the fix (uncaught `KeyError`) and
+passes after. Full self-test battery: 10/10. Also found and fixed,
+independently of the two Codex findings: the external
+`ledgerkit-editor` research clone the `editor-surface` snapshot cites
+had again vanished from `/tmp` between sessions (second recurrence,
+`dev-docs/clean-room/PINNED-REVISIONS.md`); re-cloned at its pinned SHA,
+all 10 real snapshots re-verified PASS. Full suite: 935 tests, OK
+(skipped=29). All 5 Python versions still pass on this branch.
+
+### [CI — fix Python 3.8/3.9 matrix legs on the ubuntu-latest image bump] — 2026-11-26
+
+**Human:** directed an independent orchestrator review that found
+PR #1's CI run failing on `test (3.8)`/`test (3.9)` and asked for root
+cause plus the smallest correction, kept out of the migration PR.
+
+**Claude:** reproduced the failure via `gh run view`: `ubuntu-latest`
+now resolves to Ubuntu 26.04, and `actions/setup-python@v5` has no
+Linux x64 build of Python 3.8 or 3.9 for that image ("The version
+'3.8'/'3.9' ... was not found for Ubuntu 26.04") — confirmed against
+the live `actions/python-versions` manifest: the newest 3.8.x/3.9.x
+builds list `20.04`/`22.04`/`24.04`, not `26.04`. This is a runner-image
+infrastructure gap, not a code regression — `test (3.10)`–`test (3.12)`
+passed unchanged. Pinned only the two affected matrix legs to
+`ubuntu-24.04` (still building 3.8/3.9, and not yet in GitHub's runner
+deprecation window, unlike `ubuntu-22.04` which started deprecating
+2026-09-17); `3.10`–`3.12` keep tracking `ubuntu-latest`. No Python
+version removed from the matrix, no new runtime dependency, no change
+to `pyproject.toml`. Cherry-picked onto this PR (originally proposed as
+a standalone fix, PR #3) so this PR's own CI is green regardless of
+merge order.
+
+### [Plan 29 PR — fix overclaiming round-trip guarantee found by independent Codex review] — 2026-11-26
+
+**Human:** directed an independent orchestrator review of the clean-room
+documentation PR, including requesting independent Codex review.
+
+**Claude:** Codex flagged `docs/python-api.md:537`: the documented
+`transaction_to_text` round-trip guarantee was false for transactions
+with a secondary date, a cost annotation, or a balance assertion.
+Reproduced empirically: none of `Transaction.date2`,
+`Posting.cost_raw`, or `Posting.balance_assertion` are serialised at
+all, so they are silently absent after round-tripping (tags survive
+only because they live in the preserved inline-comment text, confirmed
+separately). Corrected both `docs/python-api.md` and
+`ledgerkit/writer.py::transaction_to_text`'s own docstring to name the
+three exclusions explicitly instead of implying full fidelity. Added
+`knowledge/EDGE_CASES.md` EC-024 and extended `ROADMAP.md`'s "Plan 29
+bug-fix backlog" row (now 8 items). Full suite re-run after the change:
+935 passed.
+
 ### [CodeCompass upgrade + clean-room docs — Phase 6, independent final validation + initiative closeout] — 2026-11-14
 
 Full detail: [dev-docs/retros/_audit-codecompass-upgrade-cleanroom-docs.md](dev-docs/retros/_audit-codecompass-upgrade-cleanroom-docs.md), [dev-docs/retros/CODECOMPASS-UPGRADE-CLEANROOM-DOCS-CLOSEOUT.md](dev-docs/retros/CODECOMPASS-UPGRADE-CLEANROOM-DOCS-CLOSEOUT.md)

@@ -30,9 +30,10 @@ per failure, never a silent pass):
      (external) git repository entirely -- e.g. a research clone used by
      the editor-surface topic, not a Ledgerkit source/test path. These
      are resolved against the sidecar's own "external_repositories" map
-     ({absolute path prefix: {"origin_url", "revision"}}), checked
-     against THAT repository's own pinned revision, never Ledgerkit's.
-     An absolute-path citation with no matching registered external
+     ({absolute path prefix: {"repo_root" (optional, defaults to the
+     prefix itself), "origin_url", "revision"}}), checked against THAT
+     repository's own pinned revision, never Ledgerkit's. An
+     absolute-path citation with no matching registered external
      repository is a failure, not a silent skip -- the same fail-closed
      discipline check 6 already applies to relative paths.
 
@@ -193,7 +194,7 @@ def resolve_citation_target(
             prefix_resolved.rstrip("/") + "/"
         ):
             rel = str(Path(citation_path).relative_to(Path(prefix_resolved)))
-            return Path(entry["repo_root"]), entry["revision"], rel
+            return Path(entry.get("repo_root", prefix)), entry["revision"], rel
     return None
 
 
@@ -581,6 +582,49 @@ def _run_self_test_in(tmp: Path) -> int:
     sidecar_path = make_ext_sidecar(external_repositories={})
     result = check_snapshot(repo, sidecar_path, ext_assertions_dir)
     checks.append(("absolute-path citation with no registered external repo", False, result))
+
+    # Case J: an external_repositories entry that OMITS "repo_root"
+    # entirely (the field is documented optional, defaulting to the
+    # prefix itself) -- expect PASS via the same fallback check_snapshot()
+    # already applies at revision-validation time. Regression test for
+    # resolve_citation_target() previously indexing entry["repo_root"]
+    # directly and raising an uncaught KeyError here instead of
+    # resolving cleanly. Its own separate assertions dir, same reasoning
+    # as H/I's comment above: avoid orphan-file failures from unrelated
+    # fixture files sharing a directory.
+    ext2_assertions_dir = repo / "assertions" / "fixture-topic-ext2"
+    ext2_assertions_dir.mkdir(parents=True)
+    _write_assertion(
+        ext2_assertions_dir / "fixture-005.md", "fixture-005", f"{ext_citation_path}:1-2"
+    )
+
+    def make_ext2_sidecar(**overrides) -> Path:
+        sidecar = {
+            "snapshot_id": "fixture-topic-ext2@v1",
+            "created": "2026-10-02T00:00:00Z",
+            "repository_revision_at_freeze": frozen_revision,
+            "assertions": {
+                "fixture-005": {
+                    "path": "assertions/fixture-topic-ext2/fixture-005.md",
+                    "content_hash": _sha256_of(ext2_assertions_dir / "fixture-005.md"),
+                },
+            },
+            "external_repositories": {
+                str(ext_repo): {
+                    # "repo_root" deliberately omitted.
+                    "origin_url": "file:///nonexistent/fixture-only",
+                    "revision": ext_revision,
+                }
+            },
+        }
+        sidecar.update(overrides)
+        path = tmp / "sidecar-ext2.json"
+        path.write_text(json.dumps(sidecar, indent=2))
+        return path
+
+    sidecar_path = make_ext2_sidecar()
+    result = check_snapshot(repo, sidecar_path, ext2_assertions_dir)
+    checks.append(("absolute-path citation resolves when repo_root is omitted (prefix fallback)", True, result))
 
     all_ok = True
     for name, expect_ok, result in checks:
